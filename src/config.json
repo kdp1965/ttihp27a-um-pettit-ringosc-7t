@@ -1,0 +1,64 @@
+{
+  "//": "The LibreLane configuration of the ring oscillator micro tile, the Tiny Tapeout template's",
+  "//": "variables with this design's changes. The library-specific variables (the 7T library's",
+  "//": "checker settings, the excluded cells, the placement density) are set by harden/configure.py",
+  "//": "per cell library, so this file serves both builds.",
+
+  "//": "The rings are instantiated cells and must stay as drawn: nothing named ro_* (the ring nets,",
+  "//": "their stages, the enable gates and the FO4 dummy loads) may be resized, buffered or removed",
+  "//": "by the resizer. The enable nets and the divider are not matched and may be repaired.",
+  "RSZ_DONT_TOUCH_RX": "(^|\\W)ro_",
+
+  "//": "Only the enable decode, the AND of the ring outputs and the output mux are synthesized.",
+  "SYNTH_STRATEGY": "AREA 1",
+
+  "//": "clk only times the start of a ring (seven flops); the divider runs on the ring itself,",
+  "//": "unconstrained. 50 ns: a relaxed period so the resizer leaves the cells alone.",
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 50,
+  "RUN_CTS": 1,
+
+  "//": "No buffer on each input port: the Tiny Tapeout mux drives ui_in.",
+  "DESIGN_REPAIR_BUFFER_INPUT_PORTS": 0,
+
+  "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - the rings are combinational loops by design",
+  "//": "(UNOPTFLAT, a warning, is switched off around ro_ring in the source); the cell models are",
+  "//": "needed for the instantiated cells.",
+  "RUN_LINTER": 1,
+  "LINTER_INCLUDE_PDK_MODELS": 1,
+
+  "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
+
+  "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+  "//": "!!! DO NOT CHANGE ANYTHING BELOW THIS POINT !!!",
+  "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+
+  "//": "Save some time",
+  "RUN_KLAYOUT_XOR": 0,
+  "RUN_KLAYOUT_DRC": 0,
+
+  "//": "Don't put clock buffers on the outputs",
+  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
+
+  "//": "Reduce wasted space",
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 6,
+  "RIGHT_MARGIN_MULT": 6,
+
+  "//": "Absolute die size",
+  "FP_SIZING": "absolute",
+
+  "GRT_ALLOW_CONGESTION": 1,
+
+  "IO_PIN_H_LENGTH": 2,
+  "IO_PIN_V_LENGTH": 2,
+
+  "//": "The power grid of a micro tile (Metal2 stripes at the ends of the core, Metal3 stripes as its power pins, routing up to Metal3) is set by the tools from tech.py after this file.",
+
+  "//": "MAGIC_DEF_LABELS may cause issues with LVS",
+  "MAGIC_DEF_LABELS": 0,
+
+  "//": "Only export pin area in LEF (without any connected nets)",
+  "MAGIC_WRITE_LEF_PINONLY": 1
+}

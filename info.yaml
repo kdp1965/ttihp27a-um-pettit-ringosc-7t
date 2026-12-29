@@ -1,0 +1,58 @@
+# Tiny Tapeout project information
+project:
+  title:        "Ring oscillators of the sg13cmos5l7t cell library"
+  author:       "Ken Pettit"
+  discord:      "busy_courgette_50064"
+  description:  "22 ring oscillators of one cell each (inverter ladder, FO4 inverter, nand2, nor2, a21oi, o21ai, mux2, xor2) built from Michael Bell's seven-track cells, divided down to a pin by the library's own flops"
+  language:     "Verilog"
+  clock_hz:     0            # no synchronous logic: the selected ring is the clock
+
+  # How many tiles your design occupies? A single tile is about 167x108 uM.
+  tiles: "micro"          # micro: a quarter-size experimental tile (clk, rst_n, ui_in, uo_out only)
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_pettit_ringosc_7t"
+
+  # List your project's source files here.
+  # Source files must be in ./src and you must list each source file separately, one per line.
+  # The same core on the PDK's cells is cells_cmos5l.v + ringosc_core.v + tt_um_pettit_ringosc.v
+  # (harden/Makefile SCL=sg13cmos5l_stdcell).
+  source_files:
+    - "cells_7t.v"
+    - "ringosc_core.v"
+    - "tt_um_pettit_ringosc_7t.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+pinout:
+  # Inputs
+  ui[0]: "RING[0] (0 ladder, 1 inv FO4, 2 nand2, 3 nor2, 4 a21oi, 5 o21ai, 6 mux2, 7 xor2)"
+  ui[1]: "RING[1]"
+  ui[2]: "RING[2]"
+  ui[3]: "LEN[0] (ladder: 2*(LEN+1) inverters; others: 0 = 8 stages, 1 = 16)"
+  ui[4]: "LEN[1]"
+  ui[5]: "LEN[2]"
+  ui[6]: "DIV[0] (uo[0] = ring / 64, 256, 1024, 4096)"
+  ui[7]: "DIV[1]"
+
+  # Outputs
+  uo[0]: "ring / DIV"
+  uo[1]: "ring / 4096"
+  uo[2]: "ui[2] echoed"
+  uo[3]: "ui[3] echoed"
+  uo[4]: "ui[4] echoed"
+  uo[5]: "ui[5] echoed"
+  uo[6]: "ui[6] echoed"
+  uo[7]: "ui[7] echoed"
+
+  # Bidirectional pins
+  uio[0]: ""
+  uio[1]: ""
+  uio[2]: ""
+  uio[3]: ""
+  uio[4]: ""
+  uio[5]: ""
+  uio[6]: ""
+  uio[7]: ""
+
+# Do not change!
+yaml_version: 6
