@@ -82,3 +82,42 @@ buffers inserted in five nets outside the rings and three hold buffers. The same
 take 3883 um2 of the 16-row core against 2797 of the 21-row 7T core (72%), the ratio of the
 two libraries' cell areas on this cell mix. Nothing is promoted: the two tiles are for a
 micro-tile container of Ken's own, assembled from these runs' views when that is built.
+
+## What the liberties predict for the divider's first flop (2026-12-29)
+
+Ken asked whether the first flop of the ripple chain can follow a ring in the GHz. From the
+typical-corner tables, a toggle flop's shortest period is clock-to-Q plus the inverter plus
+setup:
+
+| | PDK dfrbpq_1 | 7T dfrtp_1 |
+|---|---|---|
+| clock-to-Q, clean clock edge, smallest load in the table | 0.156 ns (slew 0.019, 1 fF) | 0.115 ns (slew 0.001, 20 fF) |
+| clock-to-Q at a 0.06 ns clock edge | about 0.19 | 0.318 |
+| setup, small slews | 0.112 | 0.33 rise / 0.17 fall |
+| toggle limit from those | about 2.9 GHz (1.9 slow, 4.2 fast) | 1.2 GHz by the tables; not credible, see below |
+| inverter at fanout 1 (extrapolated below the table's first load for 7T) | 0.047 ns | 0.025 ns |
+| the ladder's rungs, 3 to 13 inversions | 0.30 to 1.3 ns: 3.3 GHz down to 0.75 | 0.2 to 0.8 ns: 5 GHz down to 1.3 |
+| the typed rings, 8 and 16 stages | 0.4 to 1.1 GHz | 0.5 to 1.5 GHz |
+
+So the ladder's short rungs run past any plausible flop limit in both libraries, which is
+what they are for, and the typed rings stay under it. Past the limit a toggle flop does not
+stop: it misses every other edge (the count halves), goes erratic, or, when the clock pulse
+is under its minimum width, ignores the clock (the count stops). All three leave the line
+the long rungs draw; the last rung on the line gives the flop's limit.
+
+The 7T flop's tables themselves are the finding. Its setup tables are not monotonic
+(0.387, 0.280, 0.281, 0.352 down one column), hold constant values that repeat at the
+table's far end (0.656667, 1.323333, 2.323333: a search that hit its window), and at the
+slow corner give a fall setup of 1.53 ns for clean edges and 0.037 ns for the slowest data
+edge. Its `min_pulse_width` is 2.334 ns on both phases, the same window bound: taken
+literally the flop may not be clocked above 214 MHz. Its hold tables sit on a 0.01 ns
+floor with spikes to 0.49 at large slews, where the PDK's flop has the negative hold (-0.06
+to -0.4 ns) a real master-slave flop shows: a 0.1 ns pessimism on every hold path, which
+is a good part of why the 7T glyph needed 73 to 78 hold buffers at the 0.25 ns
+uncertainty. And clock-to-Q grows by 0.74 ns when the clock edge slows from 0.001 to
+0.24 ns (the PDK's grows by 0.34 ns over 0.02 to 2.5 ns): a slope of three, which is
+either a characterization reference problem or a clock input the flop should not have. The
+delay tables' smallest load is 20 fF against input capacitances of 4.5 fF, so every
+fanout-1 and fanout-2 delay the tools use is an extrapolation. These go to Michael with
+the rest (the glyph-7t repository's list); the ring tile is the way to find out what the
+flop really does.
