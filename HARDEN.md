@@ -121,3 +121,19 @@ delay tables' smallest load is 20 fF against input capacitances of 4.5 fF, so ev
 fanout-1 and fanout-2 delay the tools use is an extrapolation. These go to Michael with
 the rest (the glyph-7t repository's list); the ring tile is the way to find out what the
 flop really does.
+
+## The host side (2026-12-29)
+
+`host/ringosc_host.py` (the board) and `host/ringosc_run.py` (the computer, through
+mpremote): a PIO state machine counts the rising edges of `uo_out[0]` (`wait 1 pin; wait 0
+pin; jmp x--`: three PIO cycles a period, so the pin may run to about 40 MHz at a 125 to
+150 MHz system clock; at the /4096 tap a 5 GHz ring is 1.2 MHz), the RP2 times the window
+with `ticks_us` around the state machine's start and stop (a few microseconds of jitter in
+200 ms), and the count times the ratio is the ring. The analysis fits the ladder from its
+two longest rungs down, takes a rung as on the line within 10% of the line's prediction
+and names the rest halved, erratic or stopped; `host/test_analysis.py` runs it on made-up
+tiles (30 ps inverters, a flop that halves above 2 GHz and stops above 3.2, 2% noise over
+twenty seeds) and recovers the delays within 10% and the limit exactly. The module
+compiles under mpy-cross 1.29 and has not met a board: `selftest` is the first thing to
+run on one (it counts the RP2's own project clock on the clk pin, no chip needed), and
+`tt.pins.uo_out0.raw_pin` / `tt.pins.rp_projclk.raw_pin` are the SDK names it relies on.

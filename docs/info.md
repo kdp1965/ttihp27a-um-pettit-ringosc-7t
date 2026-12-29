@@ -32,6 +32,12 @@ Measure the two lengths of a kind and take (T16 - T8) / 16 for the cell's delay;
 ladder for the inverter's and for the frequency at which the counts stop scaling with the
 length.
 
+The repository's `host/ringosc_run.py` does all of it through the demo board: it copies
+`host/ringosc_host.py` to the RP2, counts each ring's edges with a PIO state machine over a
+timed window, checks the counter against the RP2's own clock first, and prints every
+ring's period, the delay per stage of each cell, the line through the ladder's rungs and
+the rung at which the divider's first flop stops following.
+
 ## External hardware
 
 None.

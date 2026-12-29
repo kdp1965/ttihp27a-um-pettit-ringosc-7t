@@ -83,3 +83,28 @@ in the right proportions, so every ring has a known period and the bench checks 
 stage count, the enable decode, the divider's taps, a reset in mid-run and a change of
 selection while running. At gate level the library's models have no delays and an enabled
 ring would never settle, so only the selections that enable no ring are driven.
+
+## Measuring it
+
+`host/ringosc_host.py` is the host side, in MicroPython for the demo board's RP2: `Ring(tt)`
+puts a selection on `ui_in`, releases the reset, gives the two clocks the gate waits for and
+counts the rising edges of `uo_out[0]` with a PIO state machine over a window timed by the
+RP2 (200 ms by default; the ring's frequency is the count over the window times the
+divider's ratio). `Ring(tt, slot=N)` drives the generic micro container's slot select on
+`uio_in[1:0]` as well. `sweep()` measures the 17 rings, `divider()` reads the four taps and
+`uo_out[1]` on a slow ring, `selftest(hz)` counts the RP2's own project clock, which checks
+the counter and the window with no chip at all. The analysis is plain Python: `report()`
+prints each ring's period and frequency, the delay per stage of every cell from its two
+lengths, the line through the ladder's rungs and, where the shorter rungs leave it, the
+frequency the divider's first flop follows and the one it does not (the count halves when
+the flop catches every other edge, goes erratic, or stops).
+
+`host/ringosc_run.py` runs it from a computer through mpremote and writes the frequencies
+as JSON (`--out`; `--analyse FILE` reports on a saved file). `host/test_analysis.py` checks
+the analysis on made-up tiles with a known flop limit and noise.
+
+    python3 host/ringosc_run.py --project tt_um_pettit_ringosc_7t --divider --out ro7t.json
+    python3 host/ringosc_run.py --project <the micro container> --slot 2 --out ro.json
+
+Until there is silicon none of it has met a chip: `selftest` on any demo board checks the
+counter, `test_analysis.py` the arithmetic.
